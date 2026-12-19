@@ -1,0 +1,16 @@
+# Exclude local secrets, build artifacts, dependencies, and participant PII
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+node_modules
+**/node_modules
+dist
+**/dist
+*.log
+app_page/teams
+**/teams
+**/scratch
+.git
