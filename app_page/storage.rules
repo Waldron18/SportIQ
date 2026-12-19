@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Cross-service lookup of the owning tournament document in Firestore.
+    // NOTE: the first deploy asks to grant the Storage service agent Firestore read access.
+    function tournamentData(tournamentId) {
+      return firestore.get(/databases/(default)/documents/tournaments/$(tournamentId)).data;
+    }
+
+    function isTournamentOwner(tournamentId) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/tournaments/$(tournamentId))
+        && (tournamentData(tournamentId).get('ownerId', '') == request.auth.uid
+          || tournamentData(tournamentId).get('ownerUid', '') == request.auth.uid);
+    }
+
+    match /tournaments/{tournamentId}/{allPaths=**} {
+      // Logos/banners are embedded in public pages via their download URLs.
+      allow read: if true;
+
+      // Only the tournament owner may upload, raster images only (no SVG: it can carry script).
+      // Uploads made before the tournament document exists (CreateTournamentModal) are
+      // rejected here; imageUpload.ts then falls back to a compressed data URL.
+      allow write: if isTournamentOwner(tournamentId)
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+
+      allow delete: if isTournamentOwner(tournamentId);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,29 +1,14 @@
 {
-  "name": "temp-react",
+  "name": "sportiq-workspace",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "firebase": "^12.19.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
-    "@vitejs/plugin-react": "^6.1.1",
-    "autoprefixer": "^10.6.1",
-    "oxlint": "^1.81.0",
-    "postcss": "^8.5.28",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.3.0"
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix landing_page run build && npm --prefix app_page run build",
+    "lint": "npm --prefix landing_page run lint && npm --prefix app_page run lint",
+    "typecheck": "npm --prefix app_page run typecheck",
+    "test": "npm --prefix app_page test",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "install:all": "npm --prefix landing_page install && npm --prefix app_page install"
   }
 }
