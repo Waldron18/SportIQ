@@ -1,7 +1,9 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { Link } from 'react-router-dom';
 import { ORGANIZER_URL } from '../config/appUrl';
 
 export default function Home() {
+  usePageMeta({});
   return (
     <>
       {/* Hero Section */}

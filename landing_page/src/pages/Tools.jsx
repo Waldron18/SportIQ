@@ -1,3 +1,4 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import NotFound from './NotFound';
@@ -258,6 +259,12 @@ function BudgetCalculatorTool() {
 
 export default function Tools() {
   const { slug } = useParams();
+  const current = slug ? TOOLS_LIST.find((t) => t.slug === slug) : null;
+  usePageMeta(
+    current
+      ? { title: current.title, description: current.summary }
+      : { title: 'Free Sports Tools', description: 'Free coin toss, picker wheel, random team generator and tournament budget calculator.' }
+  );
 
   if (slug) {
     const tool = TOOLS_LIST.find((t) => t.slug === slug);

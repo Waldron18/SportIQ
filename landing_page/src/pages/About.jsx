@@ -1,6 +1,8 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { Link } from 'react-router-dom';
 
 export default function About() {
+  usePageMeta({ title: 'About', description: 'Why SportIQ exists: free, simple tournament software for schools, colleges, clubs and community sports organizers.' });
   return (
     <section className="py-12 lg:py-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">

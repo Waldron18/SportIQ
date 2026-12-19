@@ -1,3 +1,4 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { Link, useParams } from 'react-router-dom';
 import { ORGANIZER_URL } from '../config/appUrl';
 import NotFound from './NotFound';
@@ -72,6 +73,12 @@ const FEATURES = [
 
 export default function Features() {
   const { slug } = useParams();
+  const current = slug ? FEATURES.find((item) => item.slug === slug) : null;
+  usePageMeta(
+    current
+      ? { title: current.title, description: current.summary }
+      : { title: 'Features', description: 'Knockout and group-stage brackets, live team draws, fixture scheduling and real-time share links for any sport.' }
+  );
 
   if (slug) {
     const feature = FEATURES.find((item) => item.slug === slug);

@@ -1,3 +1,4 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { useState, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { addDoc, collection, doc, onSnapshot, orderBy, query, serverTimestamp, where } from 'firebase/firestore';
@@ -39,6 +40,7 @@ export default function LiveTournament() {
   const [searchParams] = useSearchParams();
   const id = paramId || searchParams.get('id');
   const { user } = useAuth();
+  usePageMeta({ title: 'Live Tournament', noindex: true });
 
   const [retryKey, setRetryKey] = useState(0);
   const [remoteState, setRemoteState] = useState({

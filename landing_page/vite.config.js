@@ -1,6 +1,31 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
+// Indexable routes for sitemap.xml (keep in sync with App.jsx and the Tools/Features slug lists).
+const SITEMAP_ROUTES = [
+  '/', '/features', '/tools', '/about', '/contact', '/privacy', '/terms',
+  ...['knockout', 'groups', 'draws', 'scheduler', 'share'].map((s) => `/features/${s}`),
+  ...['coin-toss', 'picker-wheel', 'team-generator', 'budget-calculator'].map((s) => `/tools/${s}`),
+]
+
+// Emits robots.txt + sitemap.xml and fills absolute URLs in index.html from VITE_SITE_URL.
+function seoPlugin(siteUrl) {
+  return {
+    name: 'sportiq-seo',
+    transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', siteUrl),
+    generateBundle() {
+      const robots = ['User-agent: *', 'Allow: /', 'Disallow: /tournament', 'Disallow: /t/', 'Disallow: /create', 'Disallow: /signin']
+      if (siteUrl) {
+        robots.push(`Sitemap: ${siteUrl}/sitemap.xml`)
+        const today = new Date().toISOString().slice(0, 10)
+        const urls = SITEMAP_ROUTES.map((r) => `  <url><loc>${siteUrl}${r === '/' ? '/' : r}</loc><lastmod>${today}</lastmod></url>`).join('\n')
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` })
+      }
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') + '\n' })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
@@ -11,8 +36,13 @@ export default defineConfig(({ mode, command }) => {
     )
   }
 
+  const siteUrl = (env.VITE_SITE_URL || '').replace(/\/$/, '')
+  if (command === 'build' && mode === 'production' && !siteUrl) {
+    console.warn('[sportiq] VITE_SITE_URL is not set: sitemap.xml is skipped and og:image URLs are relative.\n')
+  }
+
   return {
-    plugins: [react()],
+    plugins: [react(), seoPlugin(siteUrl)],
     server: {
       port: 5173,
       strictPort: true,

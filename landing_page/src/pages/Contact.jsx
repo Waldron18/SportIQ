@@ -1,7 +1,9 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export default function Contact() {
+  usePageMeta({ title: 'Contact & Support', description: 'Get help with SportIQ, report an issue, or suggest a feature.' });
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
 

@@ -36,6 +36,7 @@ import { INITIAL_VENUES, createThrowballDemoTournament } from '../services/mockD
 import { advanceWinnerInBracket, generateKnockoutFixtures } from '../engines/tournamentEngine';
 import { soundEffects } from '../engines/audioEngine';
 import { notifyError } from '../components/common/Dialogs';
+import { getSlugFromLocation } from '../utils/shareUrl';
 
 
 import { MatchRepository } from '../repositories/matchRepository';
@@ -194,7 +195,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     tournamentsRef.current = tournaments;
     if (typeof window !== 'undefined' && tournaments.length > 0) {
       const params = new URLSearchParams(window.location.search);
-      const slug = params.get('t');
+      const slug = getSlugFromLocation();
       const tourId = params.get('id');
       if (slug) {
         const found = tournaments.find((t) => t.slug === slug);

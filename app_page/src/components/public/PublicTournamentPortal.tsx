@@ -1,3 +1,4 @@
+import { tournamentShareUrl } from '../../utils/shareUrl';
 import React, { useState, useMemo } from 'react';
 import { useTournament } from '../../context/TournamentContext';
 import { useAuth } from '../../auth/AuthContext';
@@ -25,6 +26,17 @@ export const PublicTournamentPortal: React.FC = () => {
   const [publicStageFilter, setPublicStageFilter] = useState<'ALL' | 'A' | 'B' | 'C' | 'D' | 'KNOCKOUT'>('ALL');
   const [standingsGroupFilter, setStandingsGroupFilter] = useState<'ALL' | 'A' | 'B' | 'C' | 'D'>('ALL');
   const [localLiveDrawActive, setLocalLiveDrawActive] = useState(false);
+
+  // Keep the address bar and tab title on the tournament being viewed (/t/<slug>), so copied
+  // links, refreshes and browser history all point at the right tournament.
+  React.useEffect(() => {
+    if (!activeTournament?.slug) return;
+    const path = `/t/${encodeURIComponent(activeTournament.slug)}`;
+    if (window.location.pathname !== path || window.location.search.includes('t=')) {
+      window.history.replaceState(null, '', path);
+    }
+    document.title = `${activeTournament.name} | SportIQ Live`;
+  }, [activeTournament?.slug, activeTournament?.name]);
 
   React.useEffect(() => {
     if (activeTournament?.isLiveDrawActive) {
@@ -89,7 +101,7 @@ export const PublicTournamentPortal: React.FC = () => {
     );
   }
 
-  const publicUrl = window.location.href;
+  const publicUrl = activeTournament.slug ? tournamentShareUrl(activeTournament.slug) : window.location.href;
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(publicUrl);

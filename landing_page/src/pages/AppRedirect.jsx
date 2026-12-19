@@ -1,8 +1,10 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ORGANIZER_URL } from '../config/appUrl';
 
 export default function AppRedirect({ label = 'SportIQ Organizer App' }) {
+  usePageMeta({ title: label, noindex: true });
   useEffect(() => {
     window.location.replace(ORGANIZER_URL);
   }, []);

@@ -1,3 +1,4 @@
+import { tournamentShareUrl } from '../../utils/shareUrl';
 import React, { useState } from 'react';
 import { useTournament } from '../../context/TournamentContext';
 import { QRCodeSVG } from 'qrcode.react';
@@ -9,7 +10,7 @@ export const ShareAndQRStudio: React.FC = () => {
 
   if (!activeTournament) return null;
 
-  const publicUrl = `${window.location.origin}?t=${activeTournament.slug}`;
+  const publicUrl = tournamentShareUrl(activeTournament.slug);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(publicUrl);

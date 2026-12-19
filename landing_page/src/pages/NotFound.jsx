@@ -1,6 +1,8 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { Link } from 'react-router-dom';
 
 export default function NotFound() {
+  usePageMeta({ title: 'Page Not Found', noindex: true });
   return (
     <section className="flex-grow flex items-center justify-center py-20 px-4">
       <div className="max-w-lg w-full text-center bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm">

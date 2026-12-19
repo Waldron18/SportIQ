@@ -1,6 +1,8 @@
+import { usePageMeta } from '../hooks/usePageMeta';
 import { Link } from 'react-router-dom';
 
 export default function Legal({ type = 'privacy' }) {
+  usePageMeta({ title: type === 'terms' ? 'Terms of Service' : 'Privacy Policy' });
   const isPrivacy = type === 'privacy';
   const title = isPrivacy ? 'Privacy Policy' : 'Terms of Service';
 
