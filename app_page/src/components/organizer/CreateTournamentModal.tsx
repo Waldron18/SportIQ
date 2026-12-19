@@ -1,3 +1,4 @@
+import { notify, confirmDialog } from '../common/Dialogs';
 import React, { useState, useRef } from 'react';
 import { useTournament } from '../../context/TournamentContext';
 import { SportType, TournamentFormat } from '../../types';
@@ -179,7 +180,7 @@ export const CreateTournamentModal: React.FC<Props> = ({ isOpen, onClose }) => {
       setExcelFileName(file.name);
       setNumTeams(teams.length);
     } catch (err) {
-      alert('Failed to parse Excel file. Please check the format.');
+      notify('Failed to parse Excel file. Please check the format.');
       console.error(err);
     }
   };

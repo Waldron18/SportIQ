@@ -1,3 +1,4 @@
+import { notify, confirmDialog } from '../common/Dialogs';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useTournament } from '../../context/TournamentContext';
 import { Team, Tournament } from '../../types';
@@ -314,7 +315,7 @@ const LiveDrawRoomContent: React.FC<LiveDrawRoomProps & { activeTournament: Tour
             updateTournamentStatus(activeTournament.id, 'DRAW_COMPLETED');
           }
         } catch (err: any) {
-          alert(err.message || 'Error assigning group slot');
+          notify(err.message || 'Error assigning group slot');
         } finally {
           setIsDrawing(false);
         }
@@ -346,10 +347,10 @@ const LiveDrawRoomContent: React.FC<LiveDrawRoomProps & { activeTournament: Tour
   // ─── Reset ────────────────────────────────────────────────────────────
   const handleResetDraw = async () => {
     if (isGroupLocked) {
-      alert('Cannot reset draw: competition has already begun.');
+      notify('Cannot reset draw: competition has already begun.');
       return;
     }
-    if (!window.confirm('Reset all group slot assignments?')) return;
+    if (!await confirmDialog('Reset all group slot assignments?')) return;
 
     for (const g of GROUPS) {
       for (let pos = 1; pos <= 4; pos++) {

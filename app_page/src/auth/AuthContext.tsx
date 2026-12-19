@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { onAuthStateChanged, signInWithEmailAndPassword, User as FirebaseUser, ConfirmationResult } from 'firebase/auth';
+import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, User as FirebaseUser, ConfirmationResult } from 'firebase/auth';
 import { auth } from '../firebase';
 import { UserProfile } from '../types';
 import { AuthContextType, AuthStep } from './types';
@@ -164,6 +164,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const signInWithGoogle = async (): Promise<boolean> => {
+    setError(null);
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+      return true;
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        console.error('Firebase Auth Google sign-in error:', err);
+        setError(mapAuthError(err));
+      }
+      return false;
+    }
+  };
+
   const resendOtp = async (): Promise<boolean> => {
     if (otpCountdown > 0 || !confirmationPhoneNumber) {
       return false;
@@ -239,6 +254,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     sendOtp,
     verifyOtp,
     signInWithEmail,
+    signInWithGoogle,
     resendOtp,
     saveProfile,
     signOut,

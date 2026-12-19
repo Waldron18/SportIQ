@@ -1,3 +1,4 @@
+import { notify, confirmDialog } from '../common/Dialogs';
 import React, { useState, useMemo } from 'react';
 import { useTournament } from '../../context/TournamentContext';
 import { Match } from '../../types';
@@ -148,7 +149,7 @@ export const ScheduleManager: React.FC = () => {
 
   const handleClearSchedule = async () => {
     if (!editingMatch) return;
-    if (!window.confirm(`Clear schedule for match ${editingMatch.matchCode || editingMatch.id}?`)) return;
+    if (!await confirmDialog(`Clear schedule for match ${editingMatch.matchCode || editingMatch.id}?`)) return;
 
     setIsSaving(true);
     try {
@@ -626,8 +627,8 @@ export const ScheduleManager: React.FC = () => {
                         <span>{v.name}</span>
                       </div>
                       <button
-                        onClick={() => {
-                          if (window.confirm(`Delete court "${v.name}"?`)) {
+                        onClick={async () => {
+                          if (await confirmDialog(`Delete court "${v.name}"?`)) {
                             deleteVenue(activeTournament.id, v.id);
                           }
                         }}

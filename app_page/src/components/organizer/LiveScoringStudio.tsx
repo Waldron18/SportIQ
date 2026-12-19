@@ -1,3 +1,4 @@
+import { notify, confirmDialog } from '../common/Dialogs';
 import React, { useState, useMemo } from 'react';
 import { useTournament } from '../../context/TournamentContext';
 import { PlayerLineupSnapshot, SetScore } from '../../types';
@@ -134,7 +135,7 @@ export const LiveScoringStudio: React.FC = () => {
     if (isMatchComplete) return;
 
     if (isSetPointReached(activeSet.scoreA, activeSet.scoreB)) {
-      alert(`Set ${activeSet.setNumber} has already reached its conclusion point! Please conclude the set using the 'Conclude Set' controls.`);
+      notify(`Set ${activeSet.setNumber} has already reached its conclusion point! Please conclude the set using the 'Conclude Set' controls.`);
       return;
     }
 
@@ -202,14 +203,14 @@ export const LiveScoringStudio: React.FC = () => {
     const isDraw = activeSet.scoreA >= 25 && activeSet.scoreA === activeSet.scoreB;
 
     if (!isDraw && activeSet.scoreA === activeSet.scoreB) {
-      alert('Set cannot conclude in a tie. One team must win the set by 2 points (or reach at least 25-25 to manually declare a draw).');
+      notify('Set cannot conclude in a tie. One team must win the set by 2 points (or reach at least 25-25 to manually declare a draw).');
       return;
     }
 
     const setWinnerId = isDraw ? 'DRAW' : (activeSet.scoreA > activeSet.scoreB ? currentMatch.homeTeamId : currentMatch.awayTeamId);
 
     if (!setWinnerId && !isDraw) {
-      alert('Valid set winner could not be resolved.');
+      notify('Valid set winner could not be resolved.');
       return;
     }
 
@@ -272,7 +273,7 @@ export const LiveScoringStudio: React.FC = () => {
 
   
     } catch (err: any) {
-      alert(err.message || 'Could not record timeout.');
+      notify(err.message || 'Could not record timeout.');
     }
   };
 
@@ -329,9 +330,9 @@ export const LiveScoringStudio: React.FC = () => {
   };
 
   // Complete match and advance winner
-  const handleEndMatch = () => {
+  const handleEndMatch = async () => {
     if (!hasMatchWinner) {
-      alert('Cannot conclude match: One team must reach 2 set wins in best-of-3 format.');
+      notify('Cannot conclude match: One team must reach 2 set wins in best-of-3 format.');
       return;
     }
 
@@ -339,7 +340,7 @@ export const LiveScoringStudio: React.FC = () => {
     const finalScoreA = setsWonA;
     const finalScoreB = setsWonB;
 
-    if (window.confirm(`Confirm match conclusion? Winner: ${winnerName} (${finalScoreA} - ${finalScoreB} in sets). Standings and bracket qualifiers will update automatically.`)) {
+    if (await confirmDialog(`Confirm match conclusion? Winner: ${winnerName} (${finalScoreA} - ${finalScoreB} in sets). Standings and bracket qualifiers will update automatically.`)) {
       completeMatch(currentMatch.id, {
         scoreA: finalScoreA,
         scoreB: finalScoreB,
@@ -349,9 +350,9 @@ export const LiveScoringStudio: React.FC = () => {
     }
   };
 
-  const handleWalkover = (teamId: string) => {
+  const handleWalkover = async (teamId: string) => {
     const winnerName = teamId === homeTeam?.id ? homeTeam?.name : awayTeam?.name;
-    if (window.confirm(`Confirm WALKOVER for ${winnerName}? They will receive 2 points, and the opponent gets 0. (Result marked W/O)`)) {
+    if (await confirmDialog(`Confirm WALKOVER for ${winnerName}? They will receive 2 points, and the opponent gets 0. (Result marked W/O)`)) {
       completeMatch(currentMatch.id, {
         scoreA: teamId === homeTeam?.id ? 2 : 0,
         scoreB: teamId === awayTeam?.id ? 2 : 0,

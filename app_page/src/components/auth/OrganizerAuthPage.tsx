@@ -36,6 +36,7 @@ export const OrganizerAuthPage: React.FC = () => {
     sendOtp,
     verifyOtp,
     signInWithEmail,
+    signInWithGoogle,
     resendOtp,
     saveProfile,
     resetOtpFlow,
@@ -66,6 +67,17 @@ export const OrganizerAuthPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isEmailLoggingIn, setIsEmailLoggingIn] = useState(false);
+  const [isGoogleLoggingIn, setIsGoogleLoggingIn] = useState(false);
+
+  const handleGoogle = async () => {
+    clearError();
+    setIsGoogleLoggingIn(true);
+    try {
+      if (await signInWithGoogle()) soundEffects.playCelebration();
+    } finally {
+      setIsGoogleLoggingIn(false);
+    }
+  };
 
   // The invisible reCAPTCHA widget is bound to #recaptcha-container below; release it
   // when this page unmounts (e.g. after a successful login) so it is never left detached.
@@ -302,6 +314,16 @@ export const OrganizerAuthPage: React.FC = () => {
                     )}
                   </button>
                   
+                  <button
+                    type="button"
+                    onClick={handleGoogle}
+                    disabled={isGoogleLoggingIn}
+                    className="w-full mt-3 py-3 rounded-xl bg-white text-slate-800 text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-100 transition disabled:opacity-60 cursor-pointer"
+                  >
+                    <Globe className="w-4 h-4" />
+                    {isGoogleLoggingIn ? 'Opening Google…' : 'Continue with Google'}
+                  </button>
+
                   <div className="text-center mt-4">
                     <button
                       type="button"

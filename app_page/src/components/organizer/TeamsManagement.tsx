@@ -1,3 +1,4 @@
+import { notify, confirmDialog } from '../common/Dialogs';
 import React, { useState } from 'react';
 import { useTournament } from '../../context/TournamentContext';
 import { Team, Player } from '../../types';
@@ -203,14 +204,14 @@ export const TeamsManagement: React.FC = () => {
   const handleRemovePlayer = (playerId: string) => {
     if (!currentTeam || !activeTournament) return;
     if (isCurrentTeamLocked) {
-      alert('Cannot remove player: this team roster is locked or has active/completed competition matches.');
+      notify('Cannot remove player: this team roster is locked or has active/completed competition matches.');
       return;
     }
 
     const allMatches = domainMatches.length > 0 ? domainMatches : activeTournament.fixtures;
     const check = canRemoveOrReplacePlayer(currentTeam, playerId, allMatches);
     if (!check.allowed) {
-      alert(`Cannot remove player: ${check.reason}`);
+      notify(`Cannot remove player: ${check.reason}`);
       return;
     }
 
@@ -339,14 +340,14 @@ export const TeamsManagement: React.FC = () => {
     setIsEditingTeamProfile(false);
   };
 
-  const handlePopulateSquad = (team: Team) => {
+  const handlePopulateSquad = async (team: Team) => {
     if (isCurrentTeamLocked) {
-      alert('Cannot modify squad: this team has active or completed competition matches.');
+      notify('Cannot modify squad: this team has active or completed competition matches.');
       return;
     }
     if (
       team.players.length > 0 &&
-      !window.confirm(`Replace current roster for ${team.name} with regulation 12-player squad?`)
+      !await confirmDialog(`Replace current roster for ${team.name} with regulation 12-player squad?`)
     ) {
       return;
     }
@@ -602,13 +603,13 @@ export const TeamsManagement: React.FC = () => {
                 <div className="flex items-center gap-1.5">
                   <button
                     disabled={teamLocked}
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.stopPropagation();
                       if (teamLocked) {
-                        alert('Cannot delete team: roster is locked or matches have been played.');
+                        notify('Cannot delete team: roster is locked or matches have been played.');
                         return;
                       }
-                      if (window.confirm(`Delete team "${team.name}"?`)) {
+                      if (await confirmDialog(`Delete team "${team.name}"?`)) {
                         removeTeamFromTournament(activeTournament.id, team.id);
                       }
                     }}

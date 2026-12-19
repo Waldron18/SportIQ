@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState } from 'react';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { TournamentProvider, useTournament } from './context/TournamentContext';
 import { Header } from './components/common/Header';
+import { DialogHost } from './components/common/Dialogs';
 
 // Route-level code splitting: spectators only download the public portal, and each organizer
 // tab is fetched the first time it is opened.
@@ -140,6 +141,7 @@ export default function App() {
     <AuthProvider>
       <TournamentProvider>
         <AppContent />
+        <DialogHost />
       </TournamentProvider>
     </AuthProvider>
   );

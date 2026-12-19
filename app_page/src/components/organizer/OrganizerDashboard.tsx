@@ -1,3 +1,4 @@
+import { notify, confirmDialog } from '../common/Dialogs';
 import React from 'react';
 import { useTournament, OrganizerTab } from '../../context/TournamentContext';
 import { SPORT_CONFIGS } from '../../engines/sportEngine';
@@ -175,8 +176,8 @@ export const OrganizerDashboard: React.FC<Props> = ({ onOpenCreateModal }) => {
               )}
 
               <button
-                onClick={() => {
-                  if (window.confirm(`Delete tournament "${activeTournament.name}"?`)) {
+                onClick={async () => {
+                  if (await confirmDialog(`Delete tournament "${activeTournament.name}"?`)) {
                     deleteTournament(activeTournament.id);
                   }
                 }}

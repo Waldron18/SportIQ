@@ -20,6 +20,7 @@ export interface AuthContextType extends AuthState {
   sendOtp: (phone: string, countryCode?: string) => Promise<boolean>;
   verifyOtp: (code: string) => Promise<boolean>;
   signInWithEmail: (email: string, password: string) => Promise<boolean>;
+  signInWithGoogle: () => Promise<boolean>;
   resendOtp: () => Promise<boolean>;
   saveProfile: (displayName: string, organization: string) => Promise<void>;
   signOut: () => Promise<void>;

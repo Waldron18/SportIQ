@@ -1,3 +1,4 @@
+import { notify, confirmDialog } from '../common/Dialogs';
 import React from 'react';
 import { useTournament } from '../../context/TournamentContext';
 import { SPORT_CONFIGS } from '../../engines/sportEngine';
@@ -121,7 +122,7 @@ export const OverviewPanel: React.FC = () => {
             }
           }
           
-          alert(`Fixed ${count} walkovers and reverted ${downstreamCount} downstream matches!`);
+          notify(`Fixed ${count} walkovers and reverted ${downstreamCount} downstream matches!`);
         }}
         className="px-4 py-2 bg-red-600 text-white font-bold rounded"
       >
@@ -547,12 +548,12 @@ export const OverviewPanel: React.FC = () => {
             </p>
             <button
               onClick={async () => {
-                if (window.confirm("Are you absolutely sure you want to reset ALL tournament progress? This will delete all matches and matchups. This cannot be undone.")) {
+                if (await confirmDialog("Are you absolutely sure you want to reset ALL tournament progress? This will delete all matches and matchups. This cannot be undone.")) {
                   try {
                     await resetTournamentProgress(activeTournament.id);
-                    alert("Tournament progress has been fully reset.");
+                    notify("Tournament progress has been fully reset.");
                   } catch (e) {
-                    alert("Error resetting tournament progress.");
+                    notify("Error resetting tournament progress.");
                   }
                 }
               }}

@@ -35,6 +35,7 @@ import {
 import { INITIAL_VENUES, createThrowballDemoTournament } from '../services/mockData';
 import { advanceWinnerInBracket, generateKnockoutFixtures } from '../engines/tournamentEngine';
 import { soundEffects } from '../engines/audioEngine';
+import { notifyError } from '../components/common/Dialogs';
 
 
 import { MatchRepository } from '../repositories/matchRepository';
@@ -253,18 +254,27 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return () => unsub();
   }, [activeTournamentId]);
 
+  // Organizers only work with their own tournaments; spectators see every PUBLIC one.
+  const visibleTournaments = useMemo(
+    () => (viewMode === 'organizer' ? tournaments.filter((t) => !!currentUid && t.ownerId === currentUid) : tournaments),
+    [tournaments, viewMode, currentUid]
+  );
+
   // Keep active tournament in sync
   useEffect(() => {
-    if (tournaments.length > 0) {
-      if (!activeTournamentId || !tournaments.some((t) => t.id === activeTournamentId)) {
-        setActiveTournamentId(tournaments[0].id);
+    if (visibleTournaments.length > 0) {
+      if (!activeTournamentId || !visibleTournaments.some((t) => t.id === activeTournamentId)) {
+        setActiveTournamentId(visibleTournaments[0].id);
       }
+    } else if (activeTournamentId && viewMode === 'organizer') {
+      setActiveTournamentIdState('');
+      setActiveMatchId(null);
     }
-  }, [tournaments, activeTournamentId]);
+  }, [visibleTournaments, activeTournamentId]);
 
   // Combine Legacy Tournament Document with Normalized Domain Matches
   const activeTournament = useMemo(() => {
-    const t = tournaments.find((t) => t.id === activeTournamentId) || tournaments[0] || null;
+    const t = visibleTournaments.find((t) => t.id === activeTournamentId) || visibleTournaments[0] || null;
     if (t && domainMatches.length > 0) {
       // Sort fixtures strictly by canonical fixtureNumber so UI and Firestore never scramble the sequence
       const sortedMatches = [...domainMatches].sort(
@@ -273,7 +283,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       return { ...t, fixtures: sortedMatches.map(adaptDomainMatchToLegacy) };
     }
     return t;
-  }, [tournaments, activeTournamentId, domainMatches]);
+  }, [visibleTournaments, activeTournamentId, domainMatches]);
 
   const activeMatch = activeTournament?.fixtures.find((m) => m.id === activeMatchId) || null;
 
@@ -305,6 +315,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       await setDoc(doc(db, 'tournaments', tournamentId), cleanUpdated);
     } catch (error) {
       console.error("Error updating document: ", error);
+      notifyError(`Could not save changes: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
@@ -345,7 +356,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       endDate: data.endDate || new Date().toISOString().split('T')[0],
       organizerName: data.organizerName || 'Tournament Organizer',
       ownerId: auth.currentUser?.uid || undefined,
-      visibility: 'PUBLIC',
+      visibility: 'PRIVATE', // drafts stay hidden until publishTournament() makes them PUBLIC
       venues: INITIAL_VENUES,
       teams: data.teams || [],
       groups: [],
@@ -383,6 +394,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       soundEffects.playCelebration();
     } catch (error) {
       console.error("Error creating tournament", error);
+      notifyError(`Could not create the tournament: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
@@ -405,6 +417,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     } catch (error) {
       console.error("Error deleting tournament", error);
+      notifyError(`Could not delete the tournament: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
@@ -421,6 +434,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       soundEffects.playCelebration();
     } catch (error) {
       console.error("Error loading demo", error);
+      notifyError(`Could not load the demo tournament: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
@@ -939,6 +953,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         soundEffects.playCelebration();
       } catch (err) {
         console.error("Domain Error completing match:", err);
+      notifyError(`Could not complete the match: ${err instanceof Error ? err.message : String(err)}`);
       }
       return;
     }
@@ -1375,7 +1390,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   return (
     <TournamentContext.Provider
       value={{
-        tournaments,
+        tournaments: visibleTournaments,
         activeTournament,
         activeMatch,
         viewMode,
